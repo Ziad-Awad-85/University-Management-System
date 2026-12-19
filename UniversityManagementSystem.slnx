@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="UniversityManagementSystem.API/UniversityManagementSystem.API.csproj" />
+  <Project Path="UniversityManagementSystem.DataAccess/UniversityManagementSystem.DataAccess.csproj" Id="df511056-2e25-406d-a22a-f66a74ca0566" />
+  <Project Path="UniversityManagementSystem.Model/UniversityManagementSystem.Model.csproj" Id="c4390552-1734-4abe-ad5b-06c281cf2820" />
+  <Project Path="UniversityManagementSystem.Service/UniversityManagementSystem.Service.csproj" Id="507cb055-3e2e-481a-8e7b-be5fe61560eb" />
+</Solution>
