@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\UniversityManagementSystem.DataAccess\UniversityManagementSystem.DataAccess.csproj" />
+  </ItemGroup>
+
 </Project>
