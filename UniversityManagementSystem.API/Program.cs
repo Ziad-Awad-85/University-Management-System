@@ -1,4 +1,7 @@
 
+using Microsoft.EntityFrameworkCore;
+using UniversityManagementSystem.DataAccess;
+
 namespace UniversityManagementSystem.API
 {
     public class Program
@@ -10,6 +13,11 @@ namespace UniversityManagementSystem.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+
+            builder.Services.AddDbContext<AppDbContext>(options => 
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+                );
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
