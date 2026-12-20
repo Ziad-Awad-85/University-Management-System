@@ -4,15 +4,15 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using UniversityManagementSystem.DataAccess;
+using UniversityManagementSystem.DataAccess.Contexts;
 
 #nullable disable
 
-namespace UniversityManagementSystem.DataAccess.Migrations
+namespace UniversityManagementSystem.DataAccess.Migrations.Central
 {
-    [DbContext(typeof(AppDbContext))]
-    [Migration("20261220001031_InitialCreate")]
-    partial class InitialCreate
+    [DbContext(typeof(CentralDbContext))]
+    [Migration("20261220195933_InitialCentralCreate")]
+    partial class InitialCentralCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

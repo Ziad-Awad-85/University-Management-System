@@ -2,10 +2,10 @@
 
 #nullable disable
 
-namespace UniversityManagementSystem.DataAccess.Migrations
+namespace UniversityManagementSystem.DataAccess.Migrations.Central
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class InitialCentralCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
