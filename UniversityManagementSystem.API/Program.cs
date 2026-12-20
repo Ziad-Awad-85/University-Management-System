@@ -1,6 +1,8 @@
 
 using Microsoft.EntityFrameworkCore;
 using UniversityManagementSystem.DataAccess.Contexts;
+using UniversityManagementSystem.Service.Services;
+using UniversityManagementSystem.Service.Services.Interfaces;
 
 namespace UniversityManagementSystem.API
 {
@@ -17,6 +19,9 @@ namespace UniversityManagementSystem.API
             builder.Services.AddDbContext<CentralDbContext>(options => 
                 options.UseSqlServer(builder.Configuration.GetConnectionString("CentralDB"))
                 );
+
+            builder.Services.AddScoped<ICollegeService, CollegeService>();
+            builder.Services.AddScoped<ITenantResolver, TenantResolver>();
 
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
