@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Tests/UniversityManagementSystem.UnitTests/UniversityManagementSystem.UnitTests.csproj" Id="af59f85d-e47c-4df9-8bbf-4fecd1f464a1" />
   <Project Path="UniversityManagementSystem.API/UniversityManagementSystem.API.csproj" />
   <Project Path="UniversityManagementSystem.DataAccess/UniversityManagementSystem.DataAccess.csproj" Id="df511056-2e25-406d-a22a-f66a74ca0566" />
   <Project Path="UniversityManagementSystem.Model/UniversityManagementSystem.Model.csproj" Id="c4390552-1734-4abe-ad5b-06c281cf2820" />

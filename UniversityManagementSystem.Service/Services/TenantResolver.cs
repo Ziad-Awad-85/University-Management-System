@@ -13,6 +13,7 @@ namespace UniversityManagementSystem.Service.Services
 
             if (parts.Length != 3 ||
                 string.IsNullOrWhiteSpace(parts[0]) ||
+                string.IsNullOrWhiteSpace(parts[1]) ||
                 !parts[1].All(char.IsDigit) ||
                 string.IsNullOrWhiteSpace(parts[2])
                 )
