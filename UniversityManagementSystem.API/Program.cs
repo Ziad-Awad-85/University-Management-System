@@ -16,7 +16,7 @@ namespace UniversityManagementSystem.API
 
             builder.Services.AddControllers();
 
-            builder.Services.AddDbContext<CentralDbContext>(options => 
+            builder.Services.AddDbContext<CentralDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("CentralDB"))
                 );
 
