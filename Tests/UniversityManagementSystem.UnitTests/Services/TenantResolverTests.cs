@@ -8,13 +8,16 @@ namespace UniversityManagementSystem.UnitTests.Services;
 public class TenantResolverTests
 {
     private readonly Mock<ICollegeService> _collegeServiceMock;
+    private readonly Mock<ITenantProvider> _tenantProvider;
     private readonly TenantResolver _tenantResolver;
 
     public TenantResolverTests()
     {
         _collegeServiceMock = new Mock<ICollegeService>();
+        _tenantProvider = new Mock<ITenantProvider>();
 
         _tenantResolver = new TenantResolver(
+            _tenantProvider.Object,
             _collegeServiceMock.Object
         );
     }

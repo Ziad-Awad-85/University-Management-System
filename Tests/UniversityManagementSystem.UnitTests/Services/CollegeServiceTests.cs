@@ -1,6 +1,5 @@
-﻿using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using UniversityManagementSystem.DataAccess.Contexts;
+﻿using Moq;
+using UniversityManagementSystem.DataAccess.Repositories.Central.Interfaces;
 using UniversityManagementSystem.Model.Entities.Central;
 using UniversityManagementSystem.Service.Services;
 
@@ -8,122 +7,89 @@ namespace UniversityManagementSystem.UnitTests.Services;
 
 public class CollegeServiceTests
 {
-    private static async Task<TestDatabase> CreateDatabaseAsync()
+    private readonly Mock<ICollegeRepository> _collegeRepositoryMock;
+    private readonly CollegeService _collegeService;
+
+    public CollegeServiceTests()
     {
-        var connection = new SqliteConnection("Data Source=:memory:");
-        await connection.OpenAsync();
+        _collegeRepositoryMock = new Mock<ICollegeRepository>();
 
-        var options = new DbContextOptionsBuilder<CentralDbContext>()
-            .UseSqlite(connection)
-            .Options;
-
-        var context = new CentralDbContext(options);
-
-        await context.Database.EnsureCreatedAsync();
-
-        return new TestDatabase(connection, context);
-    }
-
-    private static College CreateCollege()
-    {
-        return new College
-        {
-            Name = "Faculty of Science",
-            Code = "SCI",
-            ConnectionStringKey = "ScienceDb",
-            IsActive = true
-        };
+        _collegeService = new CollegeService(
+            _collegeRepositoryMock.Object
+        );
     }
 
     [Fact]
     public async Task GetByCodeAsync_ExistingCode_ReturnsCollege()
     {
         // Arrange
-        await using var database = await CreateDatabaseAsync();
+        var college = new College
+        {
+            Name = "Faculty of Science",
+            Code = "SCI",
+            ConnectionStringKey = "ScienceDb"
+        };
 
-        var college = CreateCollege();
-
-        database.Context.Colleges.Add(college);
-        await database.Context.SaveChangesAsync();
-
-        var service = new CollegeService(database.Context);
+        _collegeRepositoryMock
+            .Setup(x => x.GetByCodeAsNoTrackingAsync(
+                "SCI",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(college);
 
         // Act
-        var result = await service.GetByCodeAsync("SCI");
+        var result = await _collegeService.GetByCodeAsync("SCI");
 
         // Assert
         Assert.NotNull(result);
         Assert.Equal(college.Id, result.Id);
-        Assert.Equal("SCI", result.Code);
     }
 
     [Fact]
     public async Task GetByCodeAsync_NonExistingCode_ReturnsNull()
     {
         // Arrange
-        await using var database = await CreateDatabaseAsync();
-
-        var service = new CollegeService(database.Context);
+        _collegeRepositoryMock
+            .Setup(x => x.GetByCodeAsNoTrackingAsync(
+                "MED",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((College?)null);
 
         // Act
-        var result = await service.GetByCodeAsync("MED");
+        var result = await _collegeService.GetByCodeAsync("MED");
 
         // Assert
         Assert.Null(result);
     }
 
-    [Fact]
-    public async Task GetByCodeAsync_LowercaseCode_ReturnsCollege()
+    [Theory]
+    [InlineData("sci")]
+    [InlineData(" SCI")]
+    [InlineData("SCI ")]
+    [InlineData(" sci ")]
+    public async Task GetByCodeAsync_CodeWithDifferentCasingOrSpaces_NormalizesCode(
+        string code)
     {
         // Arrange
-        await using var database = await CreateDatabaseAsync();
-
-        var college = CreateCollege();
-
-        database.Context.Colleges.Add(college);
-        await database.Context.SaveChangesAsync();
-
-        var service = new CollegeService(database.Context);
-
-        // Act
-        var result = await service.GetByCodeAsync("sci");
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.Equal(college.Id, result.Id);
-    }
-
-    [Fact]
-    public async Task GetByCodeAsync_CodeWithSpaces_ReturnsCollege()
-    {
-        // Arrange
-        await using var database = await CreateDatabaseAsync();
-
-        var college = CreateCollege();
-
-        database.Context.Colleges.Add(college);
-        await database.Context.SaveChangesAsync();
-
-        var service = new CollegeService(database.Context);
+        _collegeRepositoryMock
+            .Setup(x => x.GetByCodeAsNoTrackingAsync(
+                "SCI",
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new College
+            {
+                Name = "Faculty of Science",
+                Code = "SCI",
+                ConnectionStringKey = "ScienceDb"
+            });
 
         // Act
-        var result = await service.GetByCodeAsync(" SCI ");
+        await _collegeService.GetByCodeAsync(code);
 
         // Assert
-        Assert.NotNull(result);
-        Assert.Equal(college.Id, result.Id);
-    }
-
-    private sealed class TestDatabase(
-        SqliteConnection connection,
-        CentralDbContext context) : IAsyncDisposable
-    {
-        public CentralDbContext Context { get; } = context;
-
-        public async ValueTask DisposeAsync()
-        {
-            await Context.DisposeAsync();
-            await connection.DisposeAsync();
-        }
+        _collegeRepositoryMock.Verify(
+            x => x.GetByCodeAsNoTrackingAsync(
+                "SCI",
+                It.IsAny<CancellationToken>()),
+            Times.Once
+        );
     }
 }

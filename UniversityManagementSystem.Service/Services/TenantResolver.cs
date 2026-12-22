@@ -3,7 +3,7 @@ using UniversityManagementSystem.Service.Services.Interfaces;
 
 namespace UniversityManagementSystem.Service.Services
 {
-    public class TenantResolver(ICollegeService _collegeService) : ITenantResolver
+    public class TenantResolver(ITenantProvider _tenantProvider, ICollegeService _collegeService) : ITenantResolver
     {
         public async Task<College?> ResolveAsync(string studentCode, CancellationToken cancellationToken = default)
         {
@@ -25,6 +25,8 @@ namespace UniversityManagementSystem.Service.Services
 
             if (college is null || !college.IsActive)
                 return null;
+
+            _tenantProvider.SetCurrentCollege(college);
 
             return college;
         }
