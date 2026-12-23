@@ -8,14 +8,15 @@ namespace UniversityManagementSystem.Service.Services
         public async Task<College?> ResolveAsync(string studentCode, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(studentCode))
-                return null!;
+                return null;
             var parts = studentCode.Split('-', StringSplitOptions.TrimEntries);
 
             if (parts.Length != 3 ||
                 string.IsNullOrWhiteSpace(parts[0]) ||
                 string.IsNullOrWhiteSpace(parts[1]) ||
                 !parts[1].All(char.IsDigit) ||
-                string.IsNullOrWhiteSpace(parts[2])
+                string.IsNullOrWhiteSpace(parts[2]) ||
+                !parts[2].All(char.IsDigit)
                 )
             {
                 return null;

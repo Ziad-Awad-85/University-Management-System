@@ -1,0 +1,33 @@
+﻿using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+
+namespace UniversityManagementSystem.API.Services
+{
+    public class JwtTokenService(IConfiguration configuration)
+    {
+        public string Create(ApplicationUser user, Guid collegeId, IEnumerable<string> roles)
+        {
+            var claims = new List<Claim>
+            {
+                new("sub", user.Id.ToString()),
+                new("name", user.UserName!),
+                new("college_id", collegeId.ToString())
+            };
+            claims.AddRange(roles.Select(r => new Claim("role", r)));
+
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
+
+            return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+            {
+                Issuer = configuration["Jwt:Issuer"],
+                Audience = configuration["Jwt:Audience"],
+                Subject = new ClaimsIdentity(claims),
+                Expires = DateTime.UtcNow.AddMinutes(30),
+                SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
+            });
+        }
+    }
+}

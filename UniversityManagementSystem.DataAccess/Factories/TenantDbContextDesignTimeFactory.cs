@@ -8,6 +8,7 @@ namespace UniversityManagementSystem.DataAccess.Factories
     public class TenantDbContextDesignTimeFactory
     : IDesignTimeDbContextFactory<TenantDbContext>
     {
+        // EF Core Tools are what call this method during the execution of migration
         public TenantDbContext CreateDbContext(string[] args)
         {
             var configuration = new ConfigurationBuilder()
