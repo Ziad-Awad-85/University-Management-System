@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using UniversityManagementSystem.DataAccess.Contexts;
 using UniversityManagementSystem.Model.DTOs;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+using UniversityManagementSystem.Service.Constants;
 using UniversityManagementSystem.Service.Handlers.Interfaces;
 using UniversityManagementSystem.Service.Services;
 using UniversityManagementSystem.Service.Services.Interfaces;
@@ -30,8 +31,8 @@ namespace UniversityManagementSystem.API.Controllers
         [HttpGet("me")]
         public IActionResult Me([FromServices] TenantDbContext db) => Ok(new
         {
-            user = User.FindFirst("name")?.Value,
-            college_id = User.FindFirst("college_id")?.Value,
+            user = User.FindFirst(StaticNames.Code)?.Value,
+            college_id = User.FindFirst(StaticNames.CollegeId)?.Value,
             database = db.Database.GetDbConnection().Database
         });
     }

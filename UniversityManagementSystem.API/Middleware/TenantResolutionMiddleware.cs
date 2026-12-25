@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using UniversityManagementSystem.Service.Constants;
 using UniversityManagementSystem.Service.Services.Interfaces;
 
 namespace UniversityManagementSystem.API.Middleware
@@ -12,7 +13,7 @@ namespace UniversityManagementSystem.API.Middleware
 
             if (!isAnonymousEndpoint && context.User.Identity?.IsAuthenticated == true)
             {
-                var college = Guid.TryParse(context.User.FindFirst("college_id")?.Value, out var id)
+                var college = Guid.TryParse(context.User.FindFirst(StaticNames.CollegeId)?.Value, out var id)
                     ? await colleges.GetByIdAsync(id, context.RequestAborted)
                     : null;
 

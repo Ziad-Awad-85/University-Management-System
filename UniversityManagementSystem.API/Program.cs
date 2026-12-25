@@ -9,6 +9,8 @@ using UniversityManagementSystem.API.Seed;
 using UniversityManagementSystem.DataAccess.Contexts;
 using UniversityManagementSystem.DataAccess.Repositories.Central;
 using UniversityManagementSystem.DataAccess.Repositories.Central.Interfaces;
+using UniversityManagementSystem.DataAccess.Repositories.Tenant;
+using UniversityManagementSystem.DataAccess.Repositories.Tenant.Interfaces;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
 using UniversityManagementSystem.Service.Handlers;
 using UniversityManagementSystem.Service.Handlers.Interfaces;
@@ -35,6 +37,8 @@ namespace UniversityManagementSystem.API
             builder.Services.AddScoped<ITenantConnectionResolver, TenantConnectionResolver>();
             builder.Services.AddScoped<ITenantDbContextFactory, TenantDbContextFactory>();
             builder.Services.AddScoped<IAuthHandler, AuthHandler>();
+            builder.Services.AddScoped<IStudentRepository, StudentRepository>();
+
 
             builder.Services.AddScoped<TenantDbContext>(sp =>
                 sp.GetRequiredService<ITenantDbContextFactory>().CreateDbContext());
@@ -46,6 +50,10 @@ namespace UniversityManagementSystem.API
                 .AddEntityFrameworkStores<TenantDbContext>();
 
             builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IStudentService, StudentService>();
+            builder.Services.AddScoped<IStudentHandler, StudentHandler>();
+
+
             builder.Services.AddSingleton<JwtTokenService>();
 
             var jwtKey = builder.Configuration["Jwt:Key"]

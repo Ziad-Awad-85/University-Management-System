@@ -4,6 +4,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+using UniversityManagementSystem.Service.Constants;
 
 namespace UniversityManagementSystem.Service.Services
 {
@@ -13,11 +14,12 @@ namespace UniversityManagementSystem.Service.Services
         {
             var claims = new List<Claim>
             {
-                new("sub", user.Id.ToString()),
-                new("name", user.UserName!),
-                new("college_id", collegeId.ToString())
+                new(StaticNames.UserId, user.Id.ToString()),
+                new(StaticNames.MemberId, user.MemberId.ToString()),
+                new(StaticNames.Code, user.UserName!),
+                new(StaticNames.CollegeId, collegeId.ToString())
             };
-            claims.AddRange(roles.Select(r => new Claim("role", r)));
+            claims.AddRange(roles.Select(r => new Claim(StaticNames.Role, r)));
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
 
