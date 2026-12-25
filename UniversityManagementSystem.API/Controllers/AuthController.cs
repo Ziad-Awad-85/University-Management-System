@@ -3,35 +3,27 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using UniversityManagementSystem.API.Services;
 using UniversityManagementSystem.DataAccess.Contexts;
+using UniversityManagementSystem.Model.DTOs;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+using UniversityManagementSystem.Service.Handlers.Interfaces;
+using UniversityManagementSystem.Service.Services;
 using UniversityManagementSystem.Service.Services.Interfaces;
 
 namespace UniversityManagementSystem.API.Controllers
 {
-    public record LoginRequest(string Code, string Password);
-
     [ApiController]
-    [Route("api/auth")]
+    [Route("api/[controller]")]
     public class AuthController(
-        IAuthService authService,
-        ITenantProvider tenant,
-        JwtTokenService tokens) : ControllerBase
+        IAuthHandler _authHandler) : ControllerBase
     {
         [AllowAnonymous]
         [EnableRateLimiting("login")]
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
+        public async Task<IActionResult> Login(LoginRequestDto loginRequestDto, CancellationToken cancellationToken)
         {
-            var user = await authService.ValidateAsync(request.Code, request.Password, cancellationToken);
-            if (user is null)
-                return Unauthorized(new { message = "Code or password wrong!" });
-
-            var users = HttpContext.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
-            var roles = await users.GetRolesAsync(user);
-
-            return Ok(new { token = tokens.Create(user, tenant.CurrentCollege!.Id, roles) });
+            var response = await _authHandler.LoginAsync(loginRequestDto, cancellationToken);
+            return response.IsSuccess ? Ok(response) : NotFound(response);
         }
 
         [Authorize]

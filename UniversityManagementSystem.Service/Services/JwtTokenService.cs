@@ -1,10 +1,11 @@
-﻿using System.Security.Claims;
-using System.Text;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Claims;
+using System.Text;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
 
-namespace UniversityManagementSystem.API.Services
+namespace UniversityManagementSystem.Service.Services
 {
     public class JwtTokenService(IConfiguration configuration)
     {

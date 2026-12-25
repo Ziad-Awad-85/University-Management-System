@@ -1,16 +1,17 @@
-using System.Text;
-using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Threading.RateLimiting;
 using UniversityManagementSystem.API.Middleware;
 using UniversityManagementSystem.API.Seed;
-using UniversityManagementSystem.API.Services;
 using UniversityManagementSystem.DataAccess.Contexts;
 using UniversityManagementSystem.DataAccess.Repositories.Central;
 using UniversityManagementSystem.DataAccess.Repositories.Central.Interfaces;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+using UniversityManagementSystem.Service.Handlers;
+using UniversityManagementSystem.Service.Handlers.Interfaces;
 using UniversityManagementSystem.Service.Services;
 using UniversityManagementSystem.Service.Services.Interfaces;
 
@@ -33,9 +34,12 @@ namespace UniversityManagementSystem.API
             builder.Services.AddScoped<ICollegeRepository, CollegeRepository>();
             builder.Services.AddScoped<ITenantConnectionResolver, TenantConnectionResolver>();
             builder.Services.AddScoped<ITenantDbContextFactory, TenantDbContextFactory>();
+            builder.Services.AddScoped<IAuthHandler, AuthHandler>();
 
             builder.Services.AddScoped<TenantDbContext>(sp =>
                 sp.GetRequiredService<ITenantDbContextFactory>().CreateDbContext());
+
+            builder.Services.AddHttpContextAccessor();
 
             builder.Services.AddIdentityCore<ApplicationUser>()
                 .AddRoles<IdentityRole<Guid>>()
