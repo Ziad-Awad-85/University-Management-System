@@ -13,5 +13,7 @@ namespace UniversityManagementSystem.Service.Services
 
             return await _collegeRepository.GetByCodeAsNoTrackingAsync(code, cancellationToken);
         }
+        public Task<College?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
+            => _collegeRepository.GetByIdAsNoTrackingAsync(id, cancellationToken);
     }
 }
