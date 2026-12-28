@@ -1,34 +1,36 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+using UniversityManagementSystem.Service.Configurations;
 using UniversityManagementSystem.Service.Constants;
 
 namespace UniversityManagementSystem.Service.Services
 {
-    public class JwtTokenService(IConfiguration configuration)
+    public class JwtTokenService(IOptions<JwtSettings> jwtOptions)
     {
+        private readonly JwtSettings jwtSettings = jwtOptions.Value;
         public string Create(ApplicationUser user, Guid collegeId, IEnumerable<string> roles)
         {
             var claims = new List<Claim>
             {
-                new(StaticNames.UserId, user.Id.ToString()),
-                new(StaticNames.MemberId, user.MemberId.ToString()),
-                new(StaticNames.Code, user.UserName!),
-                new(StaticNames.CollegeId, collegeId.ToString())
+                new(TokenParameters.UserId, user.Id.ToString()),
+                new(TokenParameters.MemberId, user.MemberId.ToString()),
+                new(TokenParameters.Code, user.UserName!),
+                new(TokenParameters.CollegeId, collegeId.ToString())
             };
-            claims.AddRange(roles.Select(r => new Claim(StaticNames.Role, r)));
+            claims.AddRange(roles.Select(r => new Claim(TokenParameters.Role, r)));
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Key));
 
             return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
             {
-                Issuer = configuration["Jwt:Issuer"],
-                Audience = configuration["Jwt:Audience"],
+                Issuer = jwtSettings.Issuer,
+                Audience = jwtSettings.Audience,
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddMinutes(30),
+                Expires = DateTime.UtcNow.AddMinutes(jwtSettings.ExpiryInMinutes),
                 SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
             });
         }

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace UniversityManagementSystem.Model.DTOs
+namespace UniversityManagementSystem.Service.DTOs
 {
     public class LoginRequestDto
     {

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
-using UniversityManagementSystem.Model.Enums;
-
-namespace UniversityManagementSystem.Model.DTOs
+﻿namespace UniversityManagementSystem.Service.DTOs
 {
     public class GetStudentDto
     {

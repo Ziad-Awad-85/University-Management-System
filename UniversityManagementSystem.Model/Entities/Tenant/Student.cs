@@ -8,7 +8,7 @@ namespace UniversityManagementSystem.Model.Entities.Tenant
         public Guid Id { get; set; }
         public string FullName { get; set; } = null!;
         public Gender Gender { get; set; }
-        public DateTime BirthDate { get; set; } 
+        public DateTime BirthDate { get; set; }
         public string NationalID { get; set; } = null!;
         public string Nationality { get; set; } = null!;
         public string PhoneNumber { get; set; } = null!;

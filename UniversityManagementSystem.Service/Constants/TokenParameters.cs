@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace UniversityManagementSystem.Service.Constants
+﻿namespace UniversityManagementSystem.Service.Constants
 {
-    public static class StaticNames
+    public static class TokenParameters
     {
         public static string UserId = "userId";
         public static string MemberId = "memberId";

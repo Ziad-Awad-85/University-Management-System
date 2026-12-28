@@ -1,20 +1,13 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using System.Diagnostics;
 using System.Threading.RateLimiting;
+using UniversityManagementSystem.API.DI;
+using UniversityManagementSystem.API.Extensions;
 using UniversityManagementSystem.API.Middleware;
 using UniversityManagementSystem.API.Seed;
 using UniversityManagementSystem.DataAccess.Contexts;
-using UniversityManagementSystem.DataAccess.Repositories.Central;
-using UniversityManagementSystem.DataAccess.Repositories.Central.Interfaces;
-using UniversityManagementSystem.DataAccess.Repositories.Tenant;
-using UniversityManagementSystem.DataAccess.Repositories.Tenant.Interfaces;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
-using UniversityManagementSystem.Service.Handlers;
-using UniversityManagementSystem.Service.Handlers.Interfaces;
-using UniversityManagementSystem.Service.Services;
+using UniversityManagementSystem.Service.Configurations;
 using UniversityManagementSystem.Service.Services.Interfaces;
 
 namespace UniversityManagementSystem.API
@@ -27,53 +20,27 @@ namespace UniversityManagementSystem.API
 
             builder.Services.AddControllers();
 
+            builder.Services.AddOpenApi();
+            builder.Services.AddSwagger();
+
             builder.Services.AddDbContext<CentralDbContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("CentralDB")));
-
-            builder.Services.AddScoped<ICollegeService, CollegeService>();
-            builder.Services.AddScoped<ITenantResolver, TenantResolver>();
-            builder.Services.AddScoped<ITenantProvider, TenantProvider>();
-            builder.Services.AddScoped<ICollegeRepository, CollegeRepository>();
-            builder.Services.AddScoped<ITenantConnectionResolver, TenantConnectionResolver>();
-            builder.Services.AddScoped<ITenantDbContextFactory, TenantDbContextFactory>();
-            builder.Services.AddScoped<IAuthHandler, AuthHandler>();
-            builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 
 
             builder.Services.AddScoped<TenantDbContext>(sp =>
                 sp.GetRequiredService<ITenantDbContextFactory>().CreateDbContext());
 
-            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddServices();
 
             builder.Services.AddIdentityCore<ApplicationUser>()
-                .AddRoles<IdentityRole<Guid>>()
+                .AddRoles<ApplicationRole>()
                 .AddEntityFrameworkStores<TenantDbContext>();
 
-            builder.Services.AddScoped<IAuthService, AuthService>();
-            builder.Services.AddScoped<IStudentService, StudentService>();
-            builder.Services.AddScoped<IStudentHandler, StudentHandler>();
+            builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName)
+                ?? throw new InvalidOperationException("JWT configuration is missing."));
 
+            builder.Services.AddAuthenticationAndAuthorization(builder.Configuration);
 
-            builder.Services.AddSingleton<JwtTokenService>();
-
-            var jwtKey = builder.Configuration["Jwt:Key"]
-                ?? throw new InvalidOperationException("Jwt:Key is missing.");
-
-            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(options =>
-                {
-                    options.MapInboundClaims = false;
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidIssuer = builder.Configuration["Jwt:Issuer"],
-                        ValidAudience = builder.Configuration["Jwt:Audience"],
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-                        ValidateIssuerSigningKey = true,
-                        NameClaimType = "name",
-                        RoleClaimType = "role"
-                    };
-                });
-            builder.Services.AddAuthorization();
 
             // 5 محاولات login في الدقيقة لكل IP
             builder.Services.AddRateLimiter(options =>
@@ -84,13 +51,21 @@ namespace UniversityManagementSystem.API
                     _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
             });
 
-            builder.Services.AddOpenApi();
+
 
             var app = builder.Build();
 
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "University Management System API V1"));
+
+                var url = "https://localhost:7070/Swagger";
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = url,
+                    UseShellExecute = true
+                });
                 await DevSeeder.SeedAsync(app.Services, app.Configuration);
             }
 

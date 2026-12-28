@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using UniversityManagementSystem.Model.Entities.Tenant;
 using UniversityManagementSystem.Model.Entities.Tenant.Identity;
@@ -7,7 +6,7 @@ using UniversityManagementSystem.Model.Entities.Tenant.Identity;
 namespace UniversityManagementSystem.DataAccess.Contexts
 {
     public class TenantDbContext(DbContextOptions<TenantDbContext> options)
-        : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
+        : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options)
     {
         public DbSet<Student> Students => Set<Student>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)

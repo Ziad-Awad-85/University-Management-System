@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using UniversityManagementSystem.Model.Entities.Tenant;
+﻿using UniversityManagementSystem.Model.Entities.Tenant;
 
 namespace UniversityManagementSystem.DataAccess.Repositories.Tenant.Interfaces
 {

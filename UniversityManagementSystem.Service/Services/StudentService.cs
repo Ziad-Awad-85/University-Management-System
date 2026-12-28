@@ -1,23 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using UniversityManagementSystem.DataAccess.Repositories.Tenant.Interfaces;
-using UniversityManagementSystem.Model.DTOs;
+﻿using UniversityManagementSystem.DataAccess.Repositories.Tenant.Interfaces;
+using UniversityManagementSystem.Service.DTOs;
+using UniversityManagementSystem.Service.Results;
 using UniversityManagementSystem.Service.Services.Interfaces;
 
 namespace UniversityManagementSystem.Service.Services
 {
-    public class StudentService(IStudentRepository _studentRepository) : IStudentService
+    public class StudentService(IStudentRepository studentRepository, ICurrentUserService currentUserService) : IStudentService
     {
-        public async Task<GetStudentDto?> GetStudentByIdAsync(Guid studentId, CancellationToken cancellationToken)
+        public async Task<Result<GetStudentDto>> GetStudentAsync(CancellationToken cancellationToken)
         {
-            var student = await _studentRepository.GetStudentByIdAsync(studentId, tracking: false, cancellationToken);
-            if (student == null)
-            {
-                return null; 
-            }
+            var studentId = currentUserService.MemberId;
 
-            return new GetStudentDto
+            if (studentId is null)
+                return Result<GetStudentDto>.Failure("Invalid student ID.", ErrorType.Unauthorized);
+
+            var student = await studentRepository.GetStudentByIdAsync(studentId.Value, tracking: false, cancellationToken);
+
+            if (student is null)
+                return Result<GetStudentDto>.Failure("Student not found.", ErrorType.NotFound);
+
+            var studentDto = new GetStudentDto
             {
                 StudentCode = student.StudentCode,
                 FullName = student.FullName,
@@ -28,6 +30,8 @@ namespace UniversityManagementSystem.Service.Services
                 Nationality = student.Nationality,
                 Religion = student.Religion
             };
+
+            return Result<GetStudentDto>.Success(studentDto);
         }
     }
 }

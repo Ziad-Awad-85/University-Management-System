@@ -13,7 +13,7 @@ namespace UniversityManagementSystem.API.Middleware
 
             if (!isAnonymousEndpoint && context.User.Identity?.IsAuthenticated == true)
             {
-                var college = Guid.TryParse(context.User.FindFirst(StaticNames.CollegeId)?.Value, out var id)
+                var college = Guid.TryParse(context.User.FindFirst(TokenParameters.CollegeId)?.Value, out var id)
                     ? await colleges.GetByIdAsync(id, context.RequestAborted)
                     : null;
 

@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System.ComponentModel.DataAnnotations.Schema;
 using UniversityManagementSystem.Model.Entities.Tenant;
 
 namespace UniversityManagementSystem.DataAccess.Configurations
