@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System.ComponentModel.DataAnnotations.Schema;
 using UniversityManagementSystem.Model.Entities.Tenant;
 
 namespace UniversityManagementSystem.DataAccess.Configurations
@@ -59,6 +58,11 @@ namespace UniversityManagementSystem.DataAccess.Configurations
             builder.Property(s => s.GuardianPhone)
                 .IsRequired()
                 .HasMaxLength(20);
+
+            builder.HasOne(e => e.User)
+                .WithOne()
+                .HasForeignKey<Student>(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

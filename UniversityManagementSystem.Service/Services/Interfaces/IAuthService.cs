@@ -1,9 +1,10 @@
-﻿using UniversityManagementSystem.Model.Entities.Tenant.Identity;
+﻿using UniversityManagementSystem.Service.DTOs;
+using UniversityManagementSystem.Service.Results;
 
 namespace UniversityManagementSystem.Service.Services.Interfaces
 {
     public interface IAuthService
     {
-        Task<ApplicationUser?> ValidateAsync(string code, string password, CancellationToken cancellationToken = default);
+        Task<Result<LoginResponseDto>> LoginAsync(LoginRequestDto loginRequestDto, CancellationToken cancellationToken);
     }
 }
