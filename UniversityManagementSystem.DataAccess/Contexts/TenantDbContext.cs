@@ -9,6 +9,8 @@ namespace UniversityManagementSystem.DataAccess.Contexts
         : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options)
     {
         public DbSet<Student> Students => Set<Student>();
+        public DbSet<Employee> Employees => Set<Employee>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

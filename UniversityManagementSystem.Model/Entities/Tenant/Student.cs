@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using UniversityManagementSystem.Model.Entities.Tenant.Identity;
 using UniversityManagementSystem.Model.Enums;
 
 namespace UniversityManagementSystem.Model.Entities.Tenant
@@ -18,6 +19,11 @@ namespace UniversityManagementSystem.Model.Entities.Tenant
         public string Email { get; set; } = null!;
         public string GuardianName { get; set; } = null!;
         public string GuardianPhone { get; set; } = null!;
+
+        // Navigation property for the related ApplicationUser
+        public Guid UserId { get; set; }
+        public ApplicationUser? User { get; set; }
+
 
         [NotMapped]
         public int Age => DateTime.UtcNow.Year - BirthDate.Year;

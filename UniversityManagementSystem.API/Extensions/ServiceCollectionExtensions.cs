@@ -14,7 +14,7 @@ namespace UniversityManagementSystem.API.DI
             // Register Services
             services.AddScoped<ITenantConnectionResolver, TenantConnectionResolver>();
             services.AddScoped<ITenantDbContextFactory, TenantDbContextFactory>();
-            services.AddScoped<ICurrentUserService, CurrentUserService>();
+            //services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<ITenantProvider, TenantProvider>();
             services.AddScoped<ITenantResolver, TenantResolver>();
             services.AddScoped<ICollegeService, CollegeService>();

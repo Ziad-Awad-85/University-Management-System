@@ -66,7 +66,9 @@ namespace UniversityManagementSystem.API
                     FileName = url,
                     UseShellExecute = true
                 });
-                await DevSeeder.SeedAsync(app.Services, app.Configuration);
+                await DevSeeder.SeedStudentsAsync(app.Services, app.Configuration);
+                await DevSeeder.SeedEmployeesAsync(app.Services, app.Configuration);
+                await DevSeeder.SeedRolesAsync(app.Services);
             }
 
             app.UseHttpsRedirection();

@@ -16,7 +16,7 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228012628_AddDescriptionAndCreatedAtColumnToAspNetRoles";
+    public override string LastMigrationId => "20261230175649_AddEmployeeTable";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -130,6 +130,68 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("UniversityManagementSystem.Model.Entities.Tenant.Employee", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Address")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<DateTime>("BirthDate")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("EmployeeCode")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<string>("FullName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<int>("Gender")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("HireDate")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("NationalID")
+                    .IsRequired()
+                    .HasMaxLength(14)
+                    .HasColumnType("nvarchar(14)");
+
+                b.Property<string>("PhoneNumber")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<decimal>("Salary")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.HasIndex("EmployeeCode")
+                    .IsUnique();
+
+                b.HasIndex("UserId")
+                    .IsUnique();
+
+                b.ToTable("Employees");
+            });
+
         modelBuilder.Entity("UniversityManagementSystem.Model.Entities.Tenant.Identity.ApplicationRole", b =>
             {
                 b.Property<Guid>("Id")
@@ -193,9 +255,6 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("LockoutEnd")
                     .HasColumnType("datetimeoffset");
 
-                b.Property<Guid>("MemberId")
-                    .HasColumnType("uniqueidentifier");
-
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
                     .HasColumnType("nvarchar(256)");
@@ -224,9 +283,6 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(256)");
 
                 b.HasKey("Id");
-
-                b.HasIndex("MemberId")
-                    .IsUnique();
 
                 b.HasIndex("NormalizedEmail")
                     .HasDatabaseName("EmailIndex");
@@ -301,9 +357,15 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(20)
                     .HasColumnType("nvarchar(20)");
 
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.HasKey("Id");
 
                 b.HasIndex("StudentCode")
+                    .IsUnique();
+
+                b.HasIndex("UserId")
                     .IsUnique();
 
                 b.ToTable("Students");
@@ -360,13 +422,26 @@ partial class TenantDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("UniversityManagementSystem.Model.Entities.Tenant.Identity.ApplicationUser", b =>
+        modelBuilder.Entity("UniversityManagementSystem.Model.Entities.Tenant.Employee", b =>
             {
-                b.HasOne("UniversityManagementSystem.Model.Entities.Tenant.Student", null)
+                b.HasOne("UniversityManagementSystem.Model.Entities.Tenant.Identity.ApplicationUser", "User")
                     .WithOne()
-                    .HasForeignKey("UniversityManagementSystem.Model.Entities.Tenant.Identity.ApplicationUser", "MemberId")
+                    .HasForeignKey("UniversityManagementSystem.Model.Entities.Tenant.Employee", "UserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("UniversityManagementSystem.Model.Entities.Tenant.Student", b =>
+            {
+                b.HasOne("UniversityManagementSystem.Model.Entities.Tenant.Identity.ApplicationUser", "User")
+                    .WithOne()
+                    .HasForeignKey("UniversityManagementSystem.Model.Entities.Tenant.Student", "UserId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("User");
             });
 #pragma warning restore 612, 618
     }

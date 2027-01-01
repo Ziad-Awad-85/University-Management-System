@@ -17,7 +17,6 @@ namespace UniversityManagementSystem.Service.Services
             var claims = new List<Claim>
             {
                 new(TokenParameters.UserId, user.Id.ToString()),
-                new(TokenParameters.MemberId, user.MemberId.ToString()),
                 new(TokenParameters.Code, user.UserName!),
                 new(TokenParameters.CollegeId, collegeId.ToString())
             };

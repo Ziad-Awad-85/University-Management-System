@@ -13,14 +13,14 @@ namespace UniversityManagementSystem.Service.Services
         JwtTokenService jwtTokenService,
         IServiceProvider serviceProvider) : IAuthService
     {
-        public async Task<Result<string>> LoginAsync(LoginRequestDto loginRequestDto, CancellationToken cancellationToken)
+        public async Task<Result<LoginResponseDto>> LoginAsync(LoginRequestDto loginRequestDto, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var user = await ValidateAsync(loginRequestDto.Code, loginRequestDto.Password, cancellationToken);
 
             if (user is null)
-                return Result<string>.Failure("Invalid code or password.", ErrorType.Unauthorized);
+                return Result<LoginResponseDto>.Failure("Invalid code or password.", ErrorType.Unauthorized);
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -31,11 +31,17 @@ namespace UniversityManagementSystem.Service.Services
             var college = tenantProvider.CurrentCollege;
 
             if (college is null || !college.IsActive)
-                return Result<string>.Failure("College not found or inactive.", ErrorType.Failure);
+                return Result<LoginResponseDto>.Failure("College not found or inactive.", ErrorType.Failure);
 
             var token = jwtTokenService.Create(user, college.Id, roles);
 
-            return Result<string>.Success(token);
+            var loginResponse = new LoginResponseDto
+            {
+                Token = token,
+                Roles = roles
+            };
+
+            return Result<LoginResponseDto>.Success(loginResponse);
         }
 
         private async Task<ApplicationUser?> ValidateAsync(string code, string password, CancellationToken cancellationToken)

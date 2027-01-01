@@ -58,6 +58,11 @@ namespace UniversityManagementSystem.DataAccess.Configurations
             builder.Property(s => s.GuardianPhone)
                 .IsRequired()
                 .HasMaxLength(20);
+
+            builder.HasOne(e => e.User)
+                .WithOne()
+                .HasForeignKey<Student>(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

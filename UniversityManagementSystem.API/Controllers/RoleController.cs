@@ -6,7 +6,7 @@ using UniversityManagementSystem.Service.Services.Interfaces;
 namespace UniversityManagementSystem.API.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/Roles")]
     //[Authorize(Roles = "Admin")]
     public class RolesController(IRoleService roleService) : ControllerBase
     {
